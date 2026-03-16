@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feature/*"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Poetry
+        run: pip install poetry
+
+      - name: Install dependencies
+        run: poetry install --extras "ui llms-ollama embeddings-ollama vector-stores-qdrant"
+
+      - name: Run linter
+        run: poetry run ruff check secureflow_rag tests
+
+      - name: Run type checker
+        run: poetry run mypy secureflow_rag
+
+      - name: Run tests
+        run: poetry run pytest tests/ -v --tb=short
